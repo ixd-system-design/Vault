@@ -1,89 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-  <meta
-    http-equiv="X-UA-Compatible"
-    content="ie=edge"
-  >
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vault</title>
-
-  <link
-    rel="preconnect"
-    href="https://fonts.googleapis.com"
-  >
-  <link
-    rel="preconnect"
-    href="https://fonts.gstatic.com"
-    crossorigin
-  >
-  <link
-    href="https://fonts.googleapis.com/css2?family=BBH+Sans+Hegarty&family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=Special+Elite&display=swap"
-    rel="stylesheet"
-  >
-  <link
-    rel="stylesheet"
-    href="style.css"
-  >
-
-  <link
-    rel="icon"
-    href="vault.svg"
-    sizes="any"
-    type="image/svg+xml"
-  >
-
-  <script
-    src="https://cdn.jsdelivr.net/npm/dompurify@3.3.0/dist/purify.min.js"
-    integrity="sha256-58sds9O7fxu83qHKg3dpDUACqVL3gbpuiDHIBn7eyOA="
-    crossorigin="anonymous"
-  ></script>
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BBH+Sans+Hegarty&family=Google+Sans+Flex:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/vault.svg" type="image/svg+xml">
+  <!-- The Auth0 SPA JS library is loaded from the CDN. -->
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
+  <script type="module" src="/script.js"></script>
 </head>
-
 <body>
-
-  <!-- the "landing" id here uniquely identifies the page. JS will populate it accordingly -->
-  <main id="landing">
+  <main>
     <header class="vault-header">
-      <img
-        id="logo"
-        src="/vault.svg"
-      />
+      <button id="home" class="text-button" type="button" aria-label="Vault home"><img id="logo" src="/vault.svg" alt="" width="64" height="64"></button>
       <div class="vault-title">
         <h1>Vault</h1>
-        <h3>Home of the Secret Sauce</h3>
+        <p>Home of the Secret Sauce</p>
       </div>
-      <section id="profile"></section>
+      <section id="profile" aria-label="Account">
+        <img id="avatar" src="/user.svg" alt="" width="64" height="64">
+        <div>
+          <p id="account-name">Guest</p>
+          <p id="account-email" hidden></p>
+        </div>
+        <button id="login" class="button" type="button" hidden>Log in</button>
+        <button id="logout" class="button" type="button" hidden>Log out</button>
+      </section>
     </header>
-    <section id="content"></section>
+    <p id="auth-status" class="status" role="status"></p>
+    <template id="auth-setup-notice">
+      Auth0 setup is incomplete. Create a Single Page Application and an API in Auth0,
+      then fill in <code>AUTH0_DOMAIN</code>, <code>AUTH0_CLIENT_ID</code>, and
+      <code>AUTH0_AUDIENCE</code> in your <code>.env</code> file. Restart Netlify Dev after saving.
+      <a href="https://auth0.com/docs/libraries/auth0-single-page-app-sdk">Auth0 SPA setup guide</a>
+    </template>
+
+    <!-- JavaScript toggles which section is visible at the same URL. -->
+    <section id="landing">
+      <h2 class="secret-sauce">Have you tried our secret sauce?</h2>
+      <button id="enter-vault" class="button" type="button" disabled>Enter Vault</button>
+    </section>
+    <section id="vault" aria-labelledby="vault-heading" hidden>
+      <h2 id="vault-heading" class="secret-sauce" tabindex="-1">Inside the Vault</h2>
+      <p id="vault-status" class="status" role="status"></p>
+      <ul id="items" class="items"></ul>
+      <button id="leave-vault" class="text-button" type="button">Back to home</button>
+    </section>
+    <!-- The app copies this empty item once for each result returned by the API. -->
+    <template id="secret-item">
+      <li><a class="sauce" target="_blank" rel="noopener noreferrer"></a></li>
+    </template>
+    <noscript><p>Enable JavaScript to log in and open the Vault.</p></noscript>
   </main>
-
-
   <footer>
-    <p> This is an example of a NodeJS app that uses <a
-        target="_blank"
-        href="https://auth0.com/"
-      >Auth0</a> for User authentication. This landing page itself is public, but the <mark>/api/secrets</mark> API
-      endpoint is protected. To iterate on this code, but create your own <a
-        target="_blank"
-        href="https://auth0.com/"
-      >Auth0</a> account, and add the relevant environment variables, as specified in the <a
-        href="https://auth0.com/docs/quickstart/webapp/express/interactive"
-      >Auth0 documentation</a>. </p>
-    <p>NOTE: This is a demonstration only. Protecting your routes will not prevent people from
-      viewing otherwise public source code.</p>
+    <p>A teaching demo for Auth0 login and a protected Netlify API. Try opening <a href="/api/secrets"><code>/api/secrets</code></a> directly to see what a request without an access token returns.</p>
   </footer>
-
-  <script
-    src="script.js"
-    type="module"
-  ></script>
 </body>
-
 </html>

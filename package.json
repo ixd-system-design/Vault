@@ -1,17 +1,19 @@
 {
   "name": "vault",
   "version": "1.0.0",
-  "description": "Auth0 Demo with Express",
-  "main": "server.js",
+  "description": "Auth0 SPA demo with a protected Netlify Function",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node --watch --env-file=.env server.js"
+    "dev": "npx netlify-cli dev",
+    "start": "npm run dev"
   },
   "keywords": [],
   "author": "Harold Sikkema",
   "type": "module",
   "dependencies": {
-    "express": "^5.1.0",
-    "express-openid-connect": "^2.19.3"
+    "jose": "^6.2.19"
   }
 }

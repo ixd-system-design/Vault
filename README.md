@@ -1,34 +1,39 @@
-# Vault  
-This is an example of an [Express](https://expressjs.com) app that uses [Auth0](https://auth0.com/) for User authentication. It displays a public landing page, but also shares secret data via an `/api/secrets` endpoint. This makes use of `isAuthenticated` logic to ensure the user is logged in before sending the secret data.
+# Vault
 
-## Setup Auth0
-To use this code, create your own [Auth0](https://auth0.com/) account.
-- In the Auth0 dashboard choose `Create Application` 
-- Choose the `Regular Web Application` option 
-- When asked "What technology are you using", choose `Express`.
-- Select `Integrate Now` to Configure Auth0 with these settings:
-- Allowed Callback URL: `http://localhost:3000/callback`
-- Allowed Logout URLs: `http://localhost:3000`
+Vault is a classroom demo of Auth0 login and a protected API on Netlify. The landing page invites visitors to try the Secret Sauce. Signing in opens the Vault and loads the three original demo items.
 
-## Integrate Auth0 
-The Auth0 quickstart includes an `Integrate the SDK` section. This is useful as a point of comparison; this repo is setup in a similar way, but we will use Environment Variables, instead of hard-coding the details. These variables to the parameters that are needed by the Auth0 router, as specified in the [Auth0 documentation](https://auth0.com/docs/quickstart/webapp/express/interactive).  
+## Run locally
 
-### Setup Environment Variables
-Here's an example `.env` file showing the environment variables that are needed. You'll find something similar in the `.env.example` file included with in this repo.  *You will need to modify them* to fit your own Auth0 account details.  
+1. Install Node.js 22.13 or later. Netlify uses Node.js 24 for this project.
+2. Copy `.env.example` to `.env` and fill in the Auth0 settings below.
+3. Run `npm ci`, then `npm run dev`. Open the URL printed by Netlify Dev, usually `http://localhost:8888`. Restart Netlify Dev after editing `.env`.
 
-```
-BASE_URL=http://localhost:3000              # URL where the application is served 
-SECRET=*****                                # A long, random string
-CLIENT_ID=*****                             # Client ID found in your Application settings
-ISSUER_BASE_URL=https://*****.auth0.com     # Auth0 URL found in your Application settings
-```
+## Configure Auth0
 
-## Deploying to Vercel
-When deploying to Vercel:
-1. Add the above settings as [Environment Variables](https://vercel.com/docs/environment-variables) to your Vercel project during deployment, (or via Project > Settings > Environment Variables). *Important:* For the `BASE_URL`, use your actual Vercel project URL (e.g. `https://my-project.vercel.app`), instead of `localhost`. 
-2. Update your Auth0 dashboard settings to allow Vercel:
--Allowed Callback URL: `http://localhost:3000/callback,https://my-project.vercel.app/callback`
--Allowed Logout URLs: `http://localhost:3000,https://my-project.vercel.app`
+1. Create a **Single Page Application** for Vault. Add the exact local and deployed origins to **Allowed Callback URLs**, **Allowed Logout URLs**, and **Allowed Web Origins**. The callback uses the site root, for example `http://localhost:8888`.
+2. Create an Auth0 API with a distinct identifier such as `/api/secrets` and use RS256 signing. In the API's **Application Access Policy**, choose **Per-app authorization** for **User-Delegated Access**. Authorize the Vault SPA for **User-Delegated Access** on the API's **Application Access** tab. The demo requires no custom scopes. [Auth0 client grants](https://auth0.com/docs/get-started/applications/application-access-to-apis-client-grants)
+3. Set `AUTH0_DOMAIN` to the Auth0 domain without `https://`, `AUTH0_CLIENT_ID` to the SPA's client ID, and `AUTH0_AUDIENCE` to the API identifier. These three values are public settings. Auth0's SPA SDK uses Authorization Code with PKCE. [Auth0 SPA SDK](https://auth0.com/docs/libraries/auth0-single-page-app-sdk)
 
-## Note
-If you're publishing templates via Express, you can also use the [requiresAuth](https://auth0.github.io/express-openid-connect/functions/requiresAuth.html) middleware that ships with Express OpenID Connect. This would allow you to automatically redirect users to a login page when they attempt to reach a secured page.
+Open `/api/auth-config` on your local site to check whether Netlify Dev loaded the settings. HTTP 200 means it found the three values. HTTP 503 with `null` means setup is incomplete. After the settings load, test **Log in** to confirm the application and API are configured correctly in Auth0.
+
+## How it works
+
+| Location | Purpose |
+| --- | --- |
+| `public/` | One HTML page, the original Vault artwork, and browser modules. The `inVault` flag in `script.js` switches between the landing and Vault sections. |
+| `netlify/functions/auth-config.js` | Serves the public settings the browser needs to start Auth0. |
+| `netlify/functions/secrets.js` | Serves `GET /api/secrets` after the server verifies a user's bearer access token. |
+| `server/auth.js` | Checks the token signature, issuer, audience, expiration, and application. |
+| `netlify.toml` | Publishes `public/` and bundles the functions. |
+
+Both views use the site root. **Enter Vault** opens Auth0 login for guests and shows the Vault for signed-in users. **Back to home** returns them to the landing page. A visitor without a valid token receives HTTP 401 from `/api/secrets`. Each signed-in user can see the same demo data. The data stays outside the published frontend directory, but anyone with access to this repository can read it in the function source.
+
+## Deploy to Netlify
+
+Connect the repository to a Netlify site. The publish and functions directories are in `netlify.toml`. Add the three Auth0 settings to the Netlify deployment environment with scope available to **Functions**, and register the deployed origin in Auth0.
+
+## Try the demo
+
+1. Open `/api/secrets` directly or run `curl -i http://localhost:8888/api/secrets`. Expect HTTP 401 because a direct request does not attach an access token.
+2. Open the home page while signed out and select **Enter Vault**. Complete the login on Auth0 to return to the Vault. Use the browser's Network panel to see the authorized request for the three demo items.
+3. Use **Back to home**, then **Enter Vault**. The Vault opens immediately while you’re signed in. After **Log out**, selecting **Enter Vault** starts login again.
