@@ -11,10 +11,10 @@ Vault is a classroom demo of Auth0 login and a protected API on Netlify. The lan
 ## Configure Auth0
 
 1. Create a **Single Page Application** for Vault. Add the exact local and deployed origins to **Allowed Callback URLs**, **Allowed Logout URLs**, and **Allowed Web Origins**. The callback uses the site root, for example `http://localhost:8888`.
-2. Create an Auth0 API with a distinct identifier such as `/api/secrets` and use RS256 signing. In the API's **Application Access Policy**, choose **Per-app authorization** for **User-Delegated Access**. Authorize the Vault SPA for **User-Delegated Access** on the API's **Application Access** tab. The demo requires no custom scopes. [Auth0 client grants](https://auth0.com/docs/get-started/applications/application-access-to-apis-client-grants)
-3. Set `AUTH0_DOMAIN` to the Auth0 domain without `https://`, `AUTH0_CLIENT_ID` to the SPA's client ID, and `AUTH0_AUDIENCE` to the API identifier. These three values are public settings. Auth0's SPA SDK uses Authorization Code with PKCE. [Auth0 SPA SDK](https://auth0.com/docs/libraries/auth0-single-page-app-sdk)
+2. Create an Auth0 API with the identifier `/api/secrets` and use RS256 signing. Vault uses this exact identifier as its access token audience. In the API's **Application Access Policy**, choose **Per-app authorization** for **User-Delegated Access**. Authorize the Vault SPA for **User-Delegated Access** on the API's **Application Access** tab. The demo requires no custom scopes. [Auth0 client grants](https://auth0.com/docs/get-started/applications/application-access-to-apis-client-grants)
+3. Set `AUTH0_DOMAIN` to the Auth0 domain without `https://` and `AUTH0_CLIENT_ID` to the SPA's client ID. Both are public settings. Auth0's SPA SDK uses Authorization Code with PKCE. [Auth0 SPA SDK](https://auth0.com/docs/libraries/auth0-single-page-app-sdk)
 
-Open `/api/auth-config` on your local site to check whether Netlify Dev loaded the settings. HTTP 200 means it found the three values. HTTP 503 with `null` means setup is incomplete. After the settings load, test **Log in** to confirm the application and API are configured correctly in Auth0.
+Open `/api/auth-config` on your local site to check whether Netlify Dev loaded the settings. HTTP 200 returns the domain, client ID, and built-in audience. HTTP 503 with `null` means setup is incomplete. After the settings load, test **Log in** to confirm the application and API are configured correctly in Auth0.
 
 ## How it works
 
@@ -30,7 +30,9 @@ Both views use the site root. **Enter Vault** opens Auth0 login for guests and s
 
 ## Deploy to Netlify
 
-Connect the repository to a Netlify site. The publish and functions directories are in `netlify.toml`. Add the three Auth0 settings to the Netlify deployment environment with scope available to **Functions**, and register the deployed origin in Auth0.
+Connect the repository to a Netlify site. The publish and functions directories are in `netlify.toml`. Add `AUTH0_DOMAIN` and `AUTH0_CLIENT_ID` as regular environment variables with scope available to **Functions**, and register the deployed origin in Auth0.
+
+If you previously set `AUTH0_AUDIENCE` in Netlify, remove it before redeploying. Netlify can still scan for its value if the old variable is marked as a secret.
 
 ## Try the demo
 

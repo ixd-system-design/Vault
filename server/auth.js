@@ -8,7 +8,9 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 // Netlify loads these settings from .env in local development.
 const domain = process.env.AUTH0_DOMAIN;
 const clientId = process.env.AUTH0_CLIENT_ID;
-const audience = process.env.AUTH0_AUDIENCE;
+
+// Use this exact public identifier when registering the API in Auth0.
+const audience = '/api/secrets';
 
 // ensure AUTH0_DOMAIN is a hostname, such as example.us.auth0.com.
 const hostnamePattern = /^[a-z0-9.-]+$/i;
@@ -18,7 +20,7 @@ let issuer = null;
 let signingKeys = null;
 export let auth0Config = null;
 
-if (validDomain && clientId && audience) {
+if (validDomain && clientId) {
   // The issuer is the full URL Auth0 puts in the token.
   issuer = `https://${domain}/`;
   auth0Config = { domain, clientId, audience };
